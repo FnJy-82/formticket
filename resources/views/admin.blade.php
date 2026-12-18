@@ -37,7 +37,11 @@
         .hide { display:none !important; }
         a.nav { color:var(--violet); font-weight:600; font-size:14px; text-decoration:none; }
         a.nav:hover { text-decoration:underline; }
-        .links { text-align:center; margin-top:18px; }
+        .links { margin-top:22px; padding-top:18px; border-top:1px solid var(--line); text-align:center; }
+        .links p { margin:0 0 10px; color:var(--muted); font-size:14px; }
+        a.big { display:block; padding:12px 16px; border-radius:10px; font-size:15px; font-weight:600; text-decoration:none; text-align:center;
+                color:var(--violet); border:2px solid var(--violet); }
+        a.big:hover { background:#f5f3ff; }
     </style>
 </head>
 <body>
@@ -53,7 +57,10 @@
             <button id="signup" class="ghost" type="button" style="width:100%;margin-top:10px">Create account</button>
             <div id="login-error" class="err"></div>
         </form>
-        <div class="links"><a class="nav" href="{{ route('booking.create') }}">&larr; Go to ticket booking</a></div>
+        <div class="links">
+            <p>Just want to buy tickets? No account needed.</p>
+            <a class="big" href="{{ route('booking.create') }}">Book tickets &rarr;</a>
+        </div>
     </div>
 
     <div id="dash" class="box hide">
@@ -63,7 +70,7 @@
                 <p class="sub" id="who"></p>
             </div>
             <div>
-                <a class="nav" href="{{ route('booking.create') }}">Book tickets</a>
+                <a class="nav" href="{{ route('booking.create') }}">Book tickets &rarr;</a>
                 <span id="live" class="live" style="margin-left:12px">Connecting…</span>
                 <button id="logout" class="ghost" type="button" style="margin-left:12px">Log out</button>
             </div>
@@ -166,6 +173,9 @@
             msg.textContent = '';
             const { data, error } = await db.auth.signUp({ email: $('email').value, password: $('password').value });
             if (error) { msg.textContent = error.message; return; }
+            if (!data.session) {   // Supabase is still set to "Confirm email"
+                msg.textContent = 'Account created, but Supabase wants it confirmed by email first. Switch off "Confirm email" in Authentication > Sign In / Providers, then register with a new email.';
+            }
             $('password').value = '';
         });
         $('logout').addEventListener('click', () => db.auth.signOut());

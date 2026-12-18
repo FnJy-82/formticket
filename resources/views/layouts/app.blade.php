@@ -158,10 +158,20 @@
             .card-head { padding: 26px 20px 22px; }
             .row { grid-template-columns: 1fr; gap: 0; }
         }
+
+        .topbar { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+        .topbtn {
+            color: #fff; font-weight: 600; font-size: 14px; text-decoration: none;
+            padding: 9px 18px; border-radius: 999px;
+            background: linear-gradient(135deg, var(--violet), var(--pink));
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, .5);
+        }
+        .topbtn:hover { filter: brightness(1.1); }
     </style>
 </head>
 <body>
     <div class="wrap">
+        <div class="topbar"><a href="{{ route('login') }}" class="topbtn">Log in / Sign up</a></div>
         <main class="card">
             <header class="card-head">
                 <div class="badge">
@@ -182,8 +192,7 @@
                 @yield('content')
             </div>
         </main>
-        <div class="foot">&copy; {{ date('Y') }} {{ config('concert.name') }} · Official ticket registration · <a href="{{ route('login') }}" style="color:inherit">Staff login / sign up</a></div>
-    </div>
+        <div class="foot">&copy; {{ date('Y') }} {{ config('concert.name') }} · Official ticket registration</div>
     @stack('scripts')
 </body>
 </html>
