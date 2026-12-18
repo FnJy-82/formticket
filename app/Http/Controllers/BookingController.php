@@ -52,18 +52,19 @@ class BookingController extends Controller
             'total_price' => $price * (int) $data['quantity'],
             'confirmation_token' => Str::random(64),
             'confirmation_expires_at' => now()->addDays((int) config('concert.hold_days')),
+            'confirmed_at' => now(),
         ]);
 
-        try {
-            Mail::to($booking->email, $booking->full_name)->send(new BookingConfirmation($booking));
-        } catch (\Throwable $e) {
-            Log::error('Failed to send booking email: ' . $e->getMessage());
-            $booking->delete();
+        // try {
+        //     Mail::to($booking->email, $booking->full_name)->send(new BookingConfirmation($booking));
+        // } catch (\Throwable $e) {
+        //     Log::error('Failed to send booking email: ' . $e->getMessage());
+        //     $booking->delete();
 
-            return back()
-                ->withInput()
-                ->withErrors(['email' => 'We could not send the confirmation email. Please check the address and try again.']);
-        }
+        //     return back()
+        //         ->withInput()
+        //         ->withErrors(['email' => 'We could not send the confirmation email. Please check the address and try again.']);
+        // }
 
         $request->session()->put('booking_id', $booking->id);
 
