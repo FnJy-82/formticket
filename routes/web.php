@@ -9,3 +9,5 @@ Route::post('/book', [BookingController::class, 'store'])
     ->name('booking.store');
 Route::get('/booked', [BookingController::class, 'success'])->name('booking.success');
 Route::get('/confirm/{token}', [BookingController::class, 'confirm'])->name('booking.confirm');
+
+Route::view('/admin', 'admin')->name('admin');
