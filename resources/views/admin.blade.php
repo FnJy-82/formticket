@@ -35,6 +35,9 @@
         .pill.yes { background:#dcfce7; color:#166534; }
         .pill.no { background:#fef3c7; color:#92400e; }
         .hide { display:none !important; }
+        a.nav { color:var(--violet); font-weight:600; font-size:14px; text-decoration:none; }
+        a.nav:hover { text-decoration:underline; }
+        .links { text-align:center; margin-top:18px; }
     </style>
 </head>
 <body>
@@ -50,6 +53,7 @@
             <button id="signup" class="ghost" type="button" style="width:100%;margin-top:10px">Create account</button>
             <div id="login-error" class="err"></div>
         </form>
+        <div class="links"><a class="nav" href="{{ route('booking.create') }}">&larr; Go to ticket booking</a></div>
     </div>
 
     <div id="dash" class="box hide">
@@ -59,7 +63,8 @@
                 <p class="sub" id="who"></p>
             </div>
             <div>
-                <span id="live" class="live">Connecting…</span>
+                <a class="nav" href="{{ route('booking.create') }}">Book tickets</a>
+                <span id="live" class="live" style="margin-left:12px">Connecting…</span>
                 <button id="logout" class="ghost" type="button" style="margin-left:12px">Log out</button>
             </div>
         </div>
@@ -127,7 +132,11 @@
                 });
         }
 
+        let currentUser = null;
         async function show(session) {
+            const uid = session ? session.user.id : null;
+            if (uid && uid === currentUser) return;   // Supabase re-fires SIGNED_IN on tab focus
+            currentUser = uid;
             $('login').classList.toggle('hide', !!session);
             $('dash').classList.toggle('hide', !session);
             if (channel) { await db.removeChannel(channel); channel = null; }
@@ -141,7 +150,12 @@
             e.preventDefault();
             $('login-error').textContent = '';
             const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
-            if (error) $('login-error').textContent = 'Wrong email or password.';
+            if (error) {
+                $('login-error').textContent =
+                    error.message === 'Invalid login credentials' ? 'Wrong email or password. New here? Press Create account.' :
+                    error.message === 'Email not confirmed' ? 'This email was never confirmed. Try a different email address.' :
+                    error.message;
+            }
             $('password').value = '';
         });
         $('signup').addEventListener('click', async () => {
@@ -152,10 +166,6 @@
             msg.textContent = '';
             const { data, error } = await db.auth.signUp({ email: $('email').value, password: $('password').value });
             if (error) { msg.textContent = error.message; return; }
-            if (!data.session) {   // the project still requires email confirmation
-                msg.style.color = '#166534';
-                msg.textContent = 'Account created. Check your email to confirm it, then log in.';
-            }
             $('password').value = '';
         });
         $('logout').addEventListener('click', () => db.auth.signOut());

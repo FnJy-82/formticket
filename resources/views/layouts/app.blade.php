@@ -182,7 +182,7 @@
                 @yield('content')
             </div>
         </main>
-        <div class="foot">&copy; {{ date('Y') }} {{ config('concert.name') }} · Official ticket registration</div>
+        <div class="foot">&copy; {{ date('Y') }} {{ config('concert.name') }} · Official ticket registration · <a href="{{ route('login') }}" style="color:inherit">Staff login / sign up</a></div>
     </div>
     @stack('scripts')
 </body>
