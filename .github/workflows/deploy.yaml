@@ -59,9 +59,8 @@ jobs:
       with:
         host: ${{ secrets.SSH_HOST }}
         username: ${{ secrets.SSH_USERNAME }}
-        key: ${{ secrets.SSH_KEY }}
+        password: ${{ secrets.SSH_PASSWORD }}
         port: 22
-        script_stop: true
         script: |
           cd /home/mav-formticket/htdocs/formticket.mav.my.id
 
